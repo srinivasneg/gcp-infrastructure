@@ -1,0 +1,54 @@
+name: Deploy to App Engine
+#
+# Place this file at: .github/workflows/appengine-deploy.yml
+#
+# Prerequisites:
+#   1. A GCP service account with App Engine Deployer + Storage permissions
+#   2. The service account JSON key, Base64-encoded, stored as a GitHub secret
+#      named GCP_SA_KEY (see docs/04-appengine-cicd-github-actions.md)
+#   3. app.yaml present at the repo root (or update the path below)
+
+on:
+  workflow_dispatch:        # Manual trigger. Change to push/pull_request for auto-deploy.
+  # push:
+  #   branches: [main]
+
+env:
+  GCP_PROJECT_ID: your-gcp-project-id
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Set up JDK
+        uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Build with Maven
+        run: mvn clean install
+
+      - name: Install Maven Wrapper
+        run: mvn -N io.takari:maven:wrapper
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v0
+        with:
+          service_account_key: ${{ secrets.GCP_SA_KEY }}
+          project_id: ${{ env.GCP_PROJECT_ID }}
+
+      - name: Set GCP project
+        run: gcloud config set project ${{ env.GCP_PROJECT_ID }}
+
+      - name: Deploy to App Engine
+        run: |
+          VERSION=$((1 + RANDOM % 100000))
+          gcloud app deploy app.yaml --version="$VERSION" --quiet
+
+      - name: Show deployed version
+        run: gcloud app versions list --service=default --limit=1

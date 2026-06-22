@@ -1,0 +1,17 @@
+# Secrets — never commit real credentials
+*.json
+!*.json.example
+*.key
+*.csr
+*.crt
+*.pem
+.env
+*.env
+!*.env.example
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

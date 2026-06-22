@@ -1,0 +1,17 @@
+{
+  "//": "Example structure of a Workload Identity Federation credential config file.",
+  "//": "Generated via: gcloud iam workload-identity-pools create-cred-config ...",
+  "//": "This file contains NO secrets — only federation metadata. Safe to store as a Jenkins Secret File, but still treat it as configuration, not a credential.",
+
+  "type": "external_account",
+  "audience": "//iam.googleapis.com/projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/jenkins/providers/keycloak-provider",
+  "subject_token_type": "urn:ietf:params:oauth:token-type:jwt",
+  "token_url": "https://sts.googleapis.com/v1/token",
+  "service_account_impersonation_url": "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/jenkins-gitbackup@PROJECT_ID.iam.gserviceaccount.com:generateAccessToken",
+  "credential_source": {
+    "file": "/tmp/keycloak-token.txt",
+    "format": {
+      "type": "text"
+    }
+  }
+}

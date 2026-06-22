@@ -1,0 +1,15 @@
+# url-map-https-redirect.yaml.example
+#
+# Declarative equivalent of: Load Balancer → Edit URL Map → default route → Redirect to HTTPS (301)
+#
+# Apply with:
+#   gcloud compute url-maps import my-http-redirect-map --source=url-map-https-redirect.yaml.example --global
+#
+# Then attach this URL map to a target HTTP proxy (port 80) that shares
+# the same forwarding rule IP as your HTTPS proxy.
+
+name: my-http-redirect-map
+defaultUrlRedirect:
+  redirectResponseCode: MOVED_PERMANENTLY_DEFAULT  # 301
+  httpsRedirect: true
+  stripQuery: false
